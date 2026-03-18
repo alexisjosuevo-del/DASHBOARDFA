@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FANASA Dashboard Animado</title>
+  <style>
+    :root{
+      --blue:#1a4da1;
+      --blue-2:#2c63c4;
+      --line:#d9dde7;
+      --bg:#eef2f7;
+      --panel:#ffffff;
+      --text:#29384f;
+      --muted:#6a778d;
+      --green:#61c14b;
+      --green-dark:#2e9852;
+      --yellow:#e2a625;
+      --red:#db5d5d;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#eef2f7 0%,#e7ecf4 100%);
+      color:var(--text);
+    }
+    .wrap{
+      max-width:1520px;
+      margin:20px auto;
+      padding:10px;
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      margin-bottom:16px;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(6px);
+      border:1px solid rgba(217,221,231,.9);
+      border-radius:18px;
+      padding:12px 16px;
+      box-shadow:0 10px 24px rgba(37,58,105,.08);
+    }
+    .title-group{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:48px; height:48px; border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, #4fb7e9 0 30%, #1074af 55%, #0b5c8a 100%);
+      position:relative; overflow:hidden; flex:0 0 auto;
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.7);
+    }
+    .logo:before,.logo:after{content:""; position:absolute; inset:auto; border-radius:999px; background:rgba(255,255,255,.82)}
+    .logo:before{width:44px;height:8px; left:-3px; top:12px; transform:rotate(25deg)}
+    .logo:after{width:48px;height:8px; left:-5px; top:26px; transform:rotate(25deg)}
+    .brand h1{margin:0; color:var(--blue); font-size:28px; letter-spacing:.5px}
+    .brand p{margin:2px 0 0; font-size:11px; color:#7d879a; letter-spacing:1px}
+    .controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .btn{
+      border:none; border-radius:12px; padding:10px 14px; cursor:pointer;
+      background:#f0f4fb; color:var(--blue); font-weight:700; transition:.2s transform,.2s background,.2s box-shadow;
+      box-shadow:inset 0 0 0 1px #d6dced;
+    }
+    .btn:hover{transform:translateY(-1px); background:#e7efff}
+    .btn.active{background:var(--blue); color:#fff; box-shadow:0 8px 18px rgba(26,77,161,.22)}
+
+    .dashboard{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+    .col{
+      background:var(--panel);
+      border-radius:18px;
+      border:1px solid #dde3ef;
+      box-shadow:0 14px 28px rgba(34,53,97,.08);
+      padding:16px 16px 10px;
+      min-height:820px;
+    }
+    .filters{
+      display:grid;
+      grid-template-columns:repeat(5, minmax(90px,1fr));
+      gap:10px;
+      align-items:end;
+      margin-bottom:10px;
+    }
+    .filters.right{grid-template-columns:repeat(6, minmax(80px,1fr));}
+    .f label{display:block; font-size:13px; font-weight:700; color:var(--blue); margin:0 0 4px}
+    .select{
+      height:38px; background:#fafbfd; border:1px solid #d9deea; border-radius:8px;
+      padding:0 10px; display:flex; align-items:center; justify-content:space-between;
+      color:#2d3442; font-weight:700; font-size:13px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .section{margin-top:12px}
+    .section h2{
+      color:var(--blue); margin:8px 0 6px; font-size:18px; letter-spacing:.4px;
+    }
+    .table{width:100%; border-collapse:collapse; font-size:12px}
+    .table thead th{
+      text-align:left; color:#4c5c74; font-size:12px; border-bottom:2px solid #cfd7e6; padding:6px 6px;
+    }
+    .table tbody td{
+      padding:5px 6px; border-bottom:1px solid #edf1f7; vertical-align:middle;
+    }
+    .table tbody tr:nth-child(odd){background:#f7f8fb}
+    .table tbody tr.total{font-weight:700; background:#fff}
+    .namecell{display:flex; align-items:center; gap:6px; white-space:nowrap}
+    .exp{font-size:12px; color:#7c889c}
+    .scroll-fake{
+      position:absolute; top:92px; right:6px; width:8px; height:108px; background:#d2d4d9; border-radius:999px;
+    }
+    .panel-rel{position:relative; padding-right:14px}
+    .barcell{min-width:120px}
+    .barwrap{
+      position:relative; height:24px; background:linear-gradient(90deg, rgba(106,193,75,.18), rgba(106,193,75,.03));
+      overflow:hidden; border-radius:0 4px 4px 0; border-left:2px solid #7d838e;
+    }
+    .bar.redbg{background:linear-gradient(90deg, rgba(219,93,93,.18), rgba(219,93,93,.03));}
+    .bar{
+      position:absolute; left:0; top:0; bottom:0; width:0;
+      background:linear-gradient(90deg, #92da4d, #70bf40);
+      animation:grow 1.2s ease forwards;
+    }
+    .bar.red{background:linear-gradient(90deg, #ed7d7d, #e05b5b)}
+    .barlabel{
+      position:relative; z-index:2; display:flex; align-items:center; justify-content:flex-end; height:100%; padding-right:8px; font-weight:700;
+      color:#243551;
+    }
+    .status{display:inline-flex; align-items:center; gap:8px; white-space:nowrap; font-weight:700}
+    .dot{
+      width:16px; height:16px; border-radius:50%; display:inline-block; vertical-align:middle; position:relative;
+      animation:pulse 1.8s infinite ease-in-out;
+      box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);
+    }
+    .dot.green{background:var(--green)}
+    .dot.yellow{background:var(--yellow); clip-path:polygon(50% 0, 0 100%, 100% 100%); border-radius:0; width:18px; height:16px}
+    .dot.red{background:var(--red); transform:rotate(45deg); border-radius:3px; width:14px; height:14px}
+    .muted{color:var(--muted)}
+    .small{font-size:11px}
+    @keyframes pulse{
+      0%,100%{transform:scale(1)}
+      50%{transform:scale(1.13)}
+    }
+    @keyframes grow{from{width:0} to{width:var(--w)}}
+    @media (max-width:1200px){
+      .dashboard{grid-template-columns:1fr}
+      .col{min-height:auto}
+    }
+    @media (max-width:800px){
+      .filters,.filters.right{grid-template-columns:repeat(2,minmax(100px,1fr));}
+      .topbar{flex-direction:column; align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title-group">
+        <div class="logo"></div>
+        <div class="brand">
+          <h1>FANASA</h1>
+          <p>Dashboard animado tipo Power BI</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn active" data-view="v1">Vista 1</button>
+        <button class="btn" data-view="v2">Vista 2</button>
+      </div>
+    </div>
+    <div class="dashboard">
+      <div class="col" id="leftCol"></div>
+      <div class="col" id="rightCol"></div>
+    </div>
+  </div>
+
+<script>
+const views = {
+  v1: {
+    leftFilters:[['Agotado','NO'],['CADENA_DESC','Todas'],['Agrupacion P...','Todas'],['CÓDIGO ORA...','Todas']],
+    rightFilters:[['CÓDIGO ORA...','Todas'],['DESCRIPCIÓN','Todas'],['DIVISIÓN L...','Seleccion...'],['Mes','Todas'],['Descontinuado','NO'],['SUC','Todas']],
+    nsMes:{
+      columns:['Año','ERP TOTAL','FACTURACIÓN TOTAL','NEGADAS TOTAL','NS TOTAL','NS SIN A/D'],
+      rows:[
+        ['Item. 1','1,402,179','957,214','99,302',{v:'99 %',s:'green'},{v:'99 %',s:'green'}],
+        ['Iteanics','417,216','413,887','41,185',{v:'89 %',s:'yellow'},{v:'98 %',s:'yellow'}],
+        ['Pectaloos','455,492','416,287','32,929',{v:'88 %',s:'green'},{v:'98 %',s:'green'}],
+        ['Beareco','336,498','38,234','6,996',{v:'98 %',s:'green'},{v:'98 %',s:'green'}],
+        ['Total','5,339,309','5,339,369','322,971',{v:'94 %'},{v:'94 %'}]
+      ]
+    },
+    nsSuc:{
+      columns:['Año','ERP TOTAL','FACTURACIÓN TOTAL','NEGADAS TOTAL','NS TOTAL','NS SIN A/D'],
+      rows:[
+        ['2026','100,158','58,270','1,856',{v:'99 %'},{v:'99 %'}],
+        ['Itenva','120,158','58,935','1,686',{v:'99 %',s:'green'},{v:'96 %',s:'green'}],
+        ['MC','29,679','28,453','494',{v:'96 %',s:'green'},{v:'92 %',s:'green'}],
+        ['JRE','16,276','15,264','217',{v:'98 %',s:'green'},{v:'99 %',s:'green'}],
+        ['GDL','15,510','11,172','119',{v:'98 %',s:'green'},{v:'96 %',s:'green'}],
+        ['MEX','13,510','11,622','79',{v:'93 %',s:'green'},{v:'99 %',s:'green'}],
+        ['MTY','5,567','8,394','184',{v:'62 %',s:'yellow'},{v:'97 %',s:'yellow'}],
+        ['TYR','6,994','6,574','487',{v:'82 %',s:'red'},{v:'89 %',s:'red'}],
+        ['HER','6,540','6,540','110',{v:'99 %',s:'green'},{v:'98 %',s:'green'}],
+        ['PVE','5,010','5,010','38',{v:'98 %',s:'green'},{v:'98 %',s:'green'}],
+        ['Total','126,304','156,370','1,866',{v:'99 %'},{v:'99 %'}]
+      ]
+    },
+    division:{
+      columns:['Agrupacion Perfil Cuenta','ERP TOTAL','FACTURACIÓN TOTAL','NEGADAS TOTAL','NS TOTAL','NS SIN A/D'],
+      rows:[
+        ['HORODO','19,357','12,569','385',{v:'96 %',s:'green'},{v:'99 %',s:'green'}],
+        ['INBAE6NSINTES','10,251','16,817','295',{v:'90 %',s:'green'},{v:'99 %',s:'green'}],
+        ['TIRCNDSNO','16,397','11,356','260',{v:'99 %',s:'green'},{v:'99 %',s:'green'}],
+        ['CAOR3AS REGIONALES','8,310','2,232','399',{v:'94 %',s:'green'},{v:'99 %',s:'green'}],
+        ['ECTRATITICIO','6,349','4,266','120',{v:'93 %',s:'green'},{v:'99 %',s:'green'}],
+        ['MACRREIGNY','3,310','3,766','120',{v:'96 %',s:'green'},{v:'90 %',s:'green'}],
+        ['CÓDIPCE DR COMPRA','8,666','3,015','70',{v:'99 %',s:'green'},{v:'88 %',s:'green'}],
+        ['FENAUA','4,657','4,634','76',{v:'99 %',s:'green'},{v:'99 %',s:'green'}],
+        ['FESIYFALS','1,383','1,221','335',{v:'92 %',s:'green'},{v:'99 %',s:'red'}],
+        ['805','907','9',{v:'96 %',s:'red'},{v:'95 %',s:'green'}],
+        ['Total','216,804','58,270','1,866',{v:'98 %'},{v:'98 %'}]
+      ]
+    },
+    topFact:{
+      total:'98,231', footer:['14,301','98 %','99 %'],
+      rows:[
+        ['ALTNG,8MG/(2ML|SOL2ML',21332,100,100,'green','green','100 %'],
+        ['ANTIELLI DISCLPVA',3568,92,99,'yellow','yellow',''],
+        ['CANTIVAL ADULTO, 1MG/(SOL15ML',3668,99,99,'green','green',''],
+        ['ENRISOSCOMTVA, AMP2',1663,100,100,'green','green',''],
+        ['PORTNAT AMU 130MG(C3|TAB)8QB',4950,93,99,'yellow','yellow',''],
+        ['RATONAT.9OMG(C|TAB)|8AS',2374,97,97,'red','red',''],
+        ['TPROSFRP AM 190MG/(CITAB)33ML',2479,89,97,'green','green',''],
+        ['FARMAFRANI 10MG/(CITAB)|30',1379,90,95,'yellow','yellow',''],
+        ['FARMAFDENO 10.10MG/(A|156)',2268,90,99,'green','green',''],
+        ['KARNA PRAFI |A,30MG/(2ML|(BAST)120ML',3311,99,98,'green','green',''],
+        ['TRRBAC 1SMEU2SOMG/TA (B,9E86)',3289,90,99,'green','green',''],
+        ['TOFMSG(FA?150',1206,95,99,'green','green','']
+      ]
+    },
+    topNeg:{
+      total:'3,499', footer:['2,699','95 %','98 %','77 %'],
+      rows:[
+        ['ALUTN 8MG/2ML|SOL2ML',873,95,85,'red','red','100 %'],
+        ['ZYISON DIECPVA',825,82,95,'green','red','0 %'],
+        ['CANTIVAL ADULTO 1MG/(SOL19ML',183,99,98,'green','green',''],
+        ['GOFTAN AMP 100MG/CTTAB|6)',125,99,98,'yellow','yellow','100 %'],
+        ['AEUROTIC 8SOMG/(ML|[BASTI)120ML',76,90,98,'green','green','100 %'],
+        ['POSTOPR 130MG/0ML|SOI]20ML',107,92,99,'green','green','100 %'],
+        ['PARAIGOI1,0SILT83|T4,5',97,97,96,'green','green','100 %'],
+        ['ZYGBAMPRRN L30MG/ML|SOL|200ML',82,94,99,'green','yellow','100 %'],
+        ['TVRI80RAR1LA',15,84,98,'green','green','100 %'],
+        ['ZYIURY 196IAG/SOMGTAB|40',25,99,95,'green','green','100 %'],
+        ['PERTIPEIN AMU 150MG/ML|SOL|200ML',28,97,99,'green','green','100 %']
+      ]
+    }
+  },
+  v2: {
+    leftFilters:[['Agotado','NO'],['CADENA_DESC','Todas'],['Agrupacion P...','Todas'],['CÓDIGO ORA...','Todas']],
+    rightFilters:[['CÓDIGO ORA...','Todas'],['DESCRIPCIÓN','Todas'],['DIVISIÓN L...','Seleccion...'],['Mes','Todas'],['Descontinuado','NO'],['SUC','Todas']],
+    nsMes:{
+      columns:['Año','ERP TOTAL','FACTURACIÓN TOTAL','NEGADAS TOTAL','NS TOTAL','NS SIN A/D'],
+      rows:[
+        ['Item. 1','831,318','630,722','7,685',{v:'99 %',s:'green'},{v:'96 %',s:'green'}],
+        ['Iteances','3,75,556','3,773,863','22,210',{v:'97 %',s:'green'},{v:'99 %',s:'green'}],
+        ['PEGRAIDOS','4,94,896','3,208,505','32,928',{v:'99 %',s:'green'},{v:'96 %',s:'green'}],
+        ['Reanes ra','3,99,566','375,557','6,885',{v:'98 %',s:'green'},{v:'98 %',s:'green'}],
+        ['Total','4,626,884','3,779,527','239,995',{v:'98 %'},{v:'98 %'}]
+      ]
+    },
+    nsSuc:{
+      columns:['Año','ERP TOTAL','FACTURACIÓN TOTAL','NEGADAS TOTAL','NS TOTAL','NS SIN A/D'],
+      rows:[
+        ['2026','831,318','630,722','7,695',{v:'99 %'},{v:'96 %'}],
+        ['Item 2','995,566','214,930','22,210',{v:'69 %',s:'green'},{v:'80 %',s:'green'}],
+        ['MC','26,421','15,183','1,247',{v:'98 %',s:'green'},{v:'95 %',s:'green'}],
+        ['JDR.','15,201','15,254','494',{v:'95 %',s:'green'},{v:'94 %',s:'green'}],
+        ['GDL','15,550','15,725','178',{v:'96 %',s:'green'},{v:'90 %',s:'green'}],
+        ['MEX','15,610','11,634','22',{v:'93 %',s:'green'},{v:'89 %',s:'green'}],
+        ['MTY','8,397','6,304','165',{v:'97 %',s:'yellow'},{v:'97 %',s:'yellow'}],
+        ['TMB','6,699','6,937','387',{v:'88 %',s:'red'},{v:'99 %',s:'red'}],
+        ['HER','6,646','3,230','176',{v:'98 %',s:'green'},{v:'90 %',s:'green'}],
+        ['PUE','3,010','5,990','96',{v:'98 %',s:'green'},{v:'92 %',s:'green'}],
+        ['Total','182,386','137,873','3,425',{v:'96 %'},{v:'96 %'}]
+      ]
+    },
+    division:{
+      columns:['Agrupacion Perfil Cuenta','ERP TOTAL','FACTURACIÓN TOTAL','NEGADAS TOTAL','NS TOTAL','NS SIN A/D'],
+      rows:[
+        ['AHORSO','16,131','10,107','106',{v:'24 %',s:'green'},{v:'90 %',s:'green'}],
+        ['INDEPENDENTES','16,211','13,017','393',{v:'96 %',s:'green'},{v:'94 %',s:'green'}],
+        ['TRANGOROS','15,244','15,224','262',{v:'99 %',s:'green'},{v:'99 %',s:'green'}],
+        ['CAGENAS REGIONALES','6,935','9,059','286',{v:'96 %',s:'green'},{v:'98 %',s:'green'}],
+        ['ESTRATEGICO','3,353','5,660','71',{v:'93 %',s:'green'},{v:'98 %',s:'green'}],
+        ['MAYORISTAS','4,766','4,657','43',{v:'90 %',s:'green'},{v:'90 %',s:'green'}],
+        ['GRUPOS DE COMPRA','4,887','3,665','34',{v:'99 %',s:'green'},{v:'99 %',s:'green'}],
+        ['FENASA','4,667','2,352','52',{v:'99 %',s:'green'},{v:'99 %',s:'green'}],
+        ['HOSPITALS','1,344','1,367','323',{v:'37 %',s:'red'},{v:'99 %',s:'green'}],
+        ['906','967','32',{v:'73 %',s:'green'},{v:'95 %',s:'green'}],
+        ['Total','189,386','137,873','3,425',{v:'96 %'},{v:'96 %'}]
+      ]
+    },
+    topFact:{
+      total:'98,231', footer:['73,010','96 %','96 %'],
+      rows:[
+        ['ALTNG 8MG/(2ML|SOL2ML',29231,100,100,'green','green','100 %'],
+        ['ANTIFLU DISCLP5A',3568,92,97,'green','yellow',''],
+        ['CANTIVAL ADULTO 1MG/(SOL15ML',3668,99,66,'green','green',''],
+        ['ENRISOSCOMTVA, AMP2',1633,100,100,'green','green',''],
+        ['POFTMAT AMU 130MG(CS|TAB)8Q3',2990,92,92,'yellow','yellow',''],
+        ['RATONAT.90MG/(C|TAB)|845',2374,97,97,'red','red',''],
+        ['TRROETFRAIV 190MG,(CITAB)|53ML',2479,99,97,'green','green',''],
+        ['FARMARF,AI/ 10MG/(C|TAB)|56',1379,90,95,'yellow','yellow',''],
+        ['FARMAEDENO 10.10MG/A(|168)',2268,98,99,'green','green',''],
+        ['KANNA PRAFI |A,30MG/7ML|(BAST)120ML',3341,99,98,'green','green',''],
+        ['TVRRAC 19MEJ2SOMG/1A (B,9686)',3255,90,99,'green','green',''],
+        ['TOFMSGFA?150',1005,95,98,'green','green','']
+      ]
+    },
+    topNeg:{
+      total:'2,699', footer:['2,699','96 %','99 %','77 %'],
+      rows:[
+        ['ALFIN 8MG/2ML|SOL2ML',1166,83,83,'red','red','100 %'],
+        ['ANTTITLJ DEOPP5A',626,82,95,'green','red','0 %'],
+        ['CANTIVAL ADULTO 1MG/(SOL,15ML',829,67,99,'green','green',''],
+        ['GOFTAX AND 100MG/CTTAB|3S',795,85,69,'yellow','yellow','100 %'],
+        ['AEUBOTIC RSOMG/OML|[BASTI]120ML',62,86,99,'green','green','100 %'],
+        ['POFTRAE 130MG/0ML|SOI|20ML',795,80,99,'green','green','100 %'],
+        ['PAGAIGOI1,ASILT83|1,6',50,97,96,'green','green','100 %'],
+        ['ZYG6BMRERRINL.OMG/ML|SOL|200ML',92,90,99,'yellow','green','100 %'],
+        ['TIONBORANTL4',55,84,88,'green','green','100 %'],
+        ['ZYUDY 790MG/SOMG[TAB]46',26,92,95,'green','green','100 %'],
+        ['PERTIPRSI AMU 1SOMG/ML|SOL|200ML',30,97,99,'green','green','100 %']
+      ]
+    }
+  }
+};
+
+const leftCol = document.getElementById('leftCol');
+const rightCol = document.getElementById('rightCol');
+
+function statusCell(obj){
+  if(!obj || !obj.s) return `<span class="status">${obj?.v || ''}</span>`;
+  return `<span class="status"><span class="dot ${obj.s}"></span>${obj.v}</span>`;
+}
+
+function renderSimpleTable(title, data, scroll=false){
+  const rows = data.rows.map((r,i)=>{
+    const isTotal = r[0]==='Total';
+    return `<tr class="${isTotal?'total':''}">
+      <td><span class="namecell">${!isTotal?'<span class="exp">⊟</span>':''}${r[0]}</span></td>
+      <td>${r[1]||''}</td>
+      <td>${r[2]||''}</td>
+      <td>${r[3]||''}</td>
+      <td>${typeof r[4]==='object'?statusCell(r[4]):r[4]}</td>
+      <td>${typeof r[5]==='object'?statusCell(r[5]):r[5]}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="section panel-rel">
+    <h2>${title}</h2>
+    <table class="table">
+      <thead><tr>${data.columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${scroll?'<div class="scroll-fake"></div>':''}
+  </div>`;
+}
+
+function renderBarTable(title, kind, data){
+  const max = Math.max(...data.rows.map(r=>r[1]));
+  const colorClass = kind==='red' ? 'red' : '';
+  return `<div class="section">
+    <h2>${title}</h2>
+    <div class="muted" style="margin-bottom:4px">Año</div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width:52%"></th>
+          <th class="barcell">${kind==='red'?'NEGADAS TOTAL':'FACTURACIÓN TOTAL'}</th>
+          <th>NS TOTAL</th>
+          <th>NS SIN A/D</th>
+          <th>${kind==='red'?'FILL RATE':'FILL'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="total"><td><span class="namecell"><span class="exp">⊟</span>2026</span></td><td>${data.total}</td><td>${data.footer[1]}</td><td>${data.footer[2]}</td><td>${data.footer[3] || '100 %'}</td></tr>
+        ${data.rows.map((r,idx)=>{
+          const w = Math.max(6, Math.round((r[1]/max)*100));
+          return `<tr>
+            <td><span class="namecell"><span class="exp">⊞</span>${r[0]}</span></td>
+            <td class="barcell">
+              <div class="barwrap ${kind==='red'?'redbg':''}">
+                <div class="bar ${colorClass}" style="--w:${w}%"></div>
+                <div class="barlabel">${r[1].toLocaleString('en-US')}</div>
+              </div>
+            </td>
+            <td>${statusCell({v:r[2]+' %', s:r[4]})}</td>
+            <td>${statusCell({v:r[3]+' %', s:r[5]})}</td>
+            <td>${r[6] || ''}</td>
+          </tr>`;
+        }).join('')}
+        <tr class="total"><td>Total</td><td>${data.footer[0]}</td><td>${data.footer[1]}</td><td>${data.footer[2]}</td><td>${data.footer[3] || ''}</td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function renderFilters(list, right=false){
+  return `<div class="filters ${right?'right':''}">${list.map(([k,v])=>`<div class="f"><label>${k}</label><div class="select">${v}<span>▾</span></div></div>`).join('')}</div>`;
+}
+
+function render(viewKey){
+  const v = views[viewKey];
+  leftCol.innerHTML = `${renderFilters(v.leftFilters)}
+    ${renderSimpleTable('NS MES', v.nsMes, true)}
+    ${renderSimpleTable('NS SUC', v.nsSuc, true)}
+    ${renderSimpleTable('TOP FACTURACIÓN / DIVISIÓN', v.division, false)}`;
+
+  rightCol.innerHTML = `${renderFilters(v.rightFilters, true)}
+    ${renderBarTable('TOP FACTURACIÓN SKU', 'green', v.topFact)}
+    ${renderBarTable('TOP NEGADOS', 'red', v.topNeg)}`;
+}
+
+render('v1');
+
+document.querySelectorAll('.btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    render(btn.dataset.view);
+  });
+});
+</script>
+</body>
+</html>
